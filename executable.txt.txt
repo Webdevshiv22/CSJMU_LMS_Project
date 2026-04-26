@@ -1,0 +1,13 @@
+Executable File Information:
+
+This project is a web-based application developed using HTML, CSS, and JavaScript.
+
+Since web applications do not require compilation, they do not generate a traditional .exe file.
+
+To execute the project easily, a browser-based shortcut has been provided.
+
+Steps to run:
+1. Double click on "LMS_Project" shortcut
+2. The project will open in Google Chrome
+
+This acts as the executable version of the project.

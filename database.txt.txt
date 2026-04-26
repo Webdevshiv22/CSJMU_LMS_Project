@@ -1,0 +1,28 @@
+DATABASE USED: Firebase Realtime Database
+
+DATABASE NAME:
+learning-management-syst-e953b
+
+DATABASE URL:
+https://learning-management-syst-e953b-default-rtdb.firebaseio.com/
+
+STORED DATA:
+- Users
+- Courses
+- Quiz Data
+- Scores
+- Timetable
+- Discussion Messages
+- Notifications
+
+WORKING:
+Data is first stored in browser localStorage.
+Then automatically synced to Firebase database using JavaScript.
+
+SYNC METHOD:
+Data is sent to Firebase every 3 seconds using setInterval() function.
+
+ADVANTAGE:
+- Real-time update
+- No manual database setup needed
+- Cloud-based storage

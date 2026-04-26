@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CSJMU LMS - Virtual Assistant</title>
+    
+    <style>
+        /* ========================================
+           GLOBAL STYLES
+           ======================================== */
+        * {
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f9f9fb;
+            color: #111;
+            transition: background 0.3s ease;
+        }
+
+        body.dark {
+            background: #111;
+            color: #e9eef8;
+        }
+
+        /* ========================================
+           CONTAINER & CARD STYLES
+           ======================================== */
+        .container {
+            max-width: 420px;
+            margin: 6% auto;
+            padding: 20px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 30px rgba(10, 20, 40, 0.06);
+        }
+
+        .dark .container {
+            background: rgba(22, 22, 22, 0.85);
+        }
+        /* Progress table alignment fix */
+#progressArea table th:first-child {
+    text-align: left;
+    padding-left: 10px;
+}
+
+#progressArea table td:first-child {
+    text-align: left;
+    padding-left: 10px;
+}
+
+#progressArea table th:last-child {
+    padding-left: 20px;
+    text-align: left;
+}
+
+#progressArea table td:last-child {
+    padding-left: 20px;
+}
+            #progressArea table th, 
+#progressArea table td {
+    padding: 6px 8px;
+}
+
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 6px 18px rgba(10, 20, 40, 0.04);
+            transition: background 0.2s;
+        }
+
+        .dark .card {
+            background: rgba(24, 24, 24, 0.9);
+        }
+
+        /* ========================================
+           TYPOGRAPHY
+           ======================================== */
+        h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        h3 {
+            margin-bottom: 10px;
+        }
+
+        small, .muted {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        /* ========================================
+           FORM ELEMENTS
+           ======================================== */
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #cfd8e3;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: none;
+            background: #007bff;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.small {
+            padding: 6px 8px;
+            font-size: 13px;
+            border-radius: 6px;
+            width: auto;
+        }
+
+        /* ========================================
+           DASHBOARD LAYOUT
+           ======================================== */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 240px;
+            height: 100%;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.95);
+            border-right: 1px solid #e6e9ef;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.04);
+            overflow-y: auto;
+        }
+
+        .dark .sidebar {
+            background: rgba(20, 20, 20, 0.95);
+            border-color: #2c2c2c;
+        }
+
+        .sidebar h3 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 14px;
+        }
+
+        .sidebar button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: transparent;
+            border: 1px solid transparent;
+            text-align: left;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .sidebar button:hover {
+            background: #007bff;
+            color: #fff;
+        }
+
+        .main {
+            margin-left: 260px;
+            padding: 24px;
+        }
+
+        /* ========================================
+           UTILITY CLASSES
+           ======================================== */
+        .toggle {
+            color: #007bff;
+            text-align: center;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .flex {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .avatar {
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .faq-section {
+            margin-top: 20px;
+        }
+
+        /* ========================================
+           THEME TOGGLE BUTTON
+           ======================================== */
+        .theme-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: #007bff;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+            z-index: 1000;
+        }
+
+        .dark .theme-btn {
+            background: #444;
+        }
+
+        /* ========================================
+           VIRTUAL ASSISTANT STYLES
+           ======================================== */
+        #vaBtn {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 9999;
+            background: #007bff;
+            color: #fff;
+            border-radius: 50%;
+            width: 54px;
+            height: 54px;
+            font-size: 28px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.11);
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        #vaBtn:hover {
+            transform: scale(1.1);
+        }
+
+        #vaChat {
+            display: none;
+            position: fixed;
+            bottom: 90px;
+            right: 22px;
+            width: 340px;
+            max-width: 98vw;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+            padding: 18px;
+            z-index: 9999;
+            font-family: Poppins, sans-serif;
+        }
+
+        .dark #vaChat {
+            background: #222;
+            color: #e9eef8;
+        }
+
+        #vaMessages {
+            height: 180px;
+            overflow-y: auto;
+            border-radius: 5px;
+            background: #f9f9fb;
+            padding: 8px 5px;
+            margin-bottom: 11px;
+            font-size: 14px;
+            color: #232;
+        }
+
+        .dark #vaMessages {
+            background: #333;
+            color: #e9eef8;
+        }
+
+        .vaBot {
+            margin: 6px 0;
+            padding: 8px;
+            background: #e3f2fd;
+            border-radius: 8px;
+        }
+
+        .dark .vaBot {
+            background: #1e3a5f;
+        }
+
+        .vaUser {
+            text-align: right;
+            margin: 6px 0;
+            padding: 8px;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+
+        .dark .vaUser {
+            background: #444;
+        }
+
+        /* ========================================
+           RESPONSIVE DESIGN
+           ======================================== */
+        @media (max-width: 800px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 16px;
+            }
+
+            .container {
+                margin: 6% 12px;
+            }
+        }
+
+        /* ========================================
+           MISC STYLES
+           ======================================== */
+        a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        iframe {
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ========================================
+         AUTHENTICATION BOX
+         ======================================== -->
+    <div class="container" id="authBox">
+        <h2 id="formTitle">Login</h2>
+        <input id="username" placeholder="Username" autocomplete="username">
+        <input id="password" placeholder="Password" type="password" autocomplete="current-password">
+        <select id="role">
+  <option value="student">Student 👨‍🎓</option>
+  <option value="teacher">Teacher 👨‍🏫</option>
+  <option value="admin">Admin 🛡️</option>
+</select>
+
+        
+        <button id="authBtn">Login</button>
+        <div class="toggle" id="toggleForm">Create an account</div>
+    </div>
+
+    <!-- ========================================
+         DASHBOARD
+         ======================================== -->
+    <div class="dashboard" id="dashboard">
+        <!-- Theme Toggle Button -->
+        <button class="theme-btn" id="themeBtn" title="Toggle theme">☀️</button>
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <h3>📘 CSJMU LMS</h3>
+            <div id="userBrief" style="text-align:center; margin-bottom:10px" class="muted"></div>
+            <button onclick="openModule('profile')">👤 My Profile</button>
+            <button onclick="openModule('courses')">📚 Courses</button>
+            <button onclick="openModule('timetable')">🗓️ Timetable</button>
+            <button onclick="openModule('quiz')">📝 Quiz</button>
+            <button onclick="openModule('discussion')">💬 Discussion</button>
+            <button onclick="openModule('progress')">📈 Progress</button>
+            <button onclick="openModule('ai')">🤖 AI Suggestions</button>
+            <button onclick="openModule('admin')">🛡️ Admin Panel</button>
+            <button onclick="openModule('notifications')">🔔 Notifications</button>
+            <button onclick="openModule('faq')">❓ Help/FAQ</button>
+            <button onclick="logout()" style="margin-top:20px">🚪 Logout</button>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main" id="mainContent">
+            <h2>Welcome to CSJMU LMS</h2>
+            <p class="muted">Login to access modules. Teachers can upload materials and create quizzes.</p>
+        </main>
+    </div>
+
+    <!-- ========================================
+         VIRTUAL ASSISTANT WIDGET
+         ======================================== -->
+    <button id="vaBtn" title="Open Virtual Assistant">🤖</button>
+    
+    <div id="vaChat">
+        <div style="font-weight:700; font-size:15px; margin-bottom:6px;">Virtual Assistant</div>
+        <div id="vaMessages">
+            <div class="vaBot">🤖 Hello! How can I assist you on CSJMU LMS?</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+            <input id="vaInput" type="text" style="flex:1; padding:9px; border-radius:8px; border:1px solid #cfd8e3; font-size:15px;" placeholder="Ask me anything...">
+            <button id="vaMic" style="background:#28a745; color:#fff; border:none; padding:0 10px; border-radius:8px; font-size:17px; cursor:pointer; width:auto;" title="Voice Input">🎤</button>
+            <button id="vaSend" style="background:#007bff; color:#fff; border:none; padding:0 12px; border-radius:8px; font-size:17px; cursor:pointer; width:auto;">Send</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBl6tHKTYMRF9_5GdNWJ4ufr7w0cIvcEc",
+  authDomain: "learning-management-syst-e953b.firebaseapp.com",
+  databaseURL: "https://learning-management-syst-e953b-default-rtdb.firebaseio.com",
+  projectId: "learning-management-syst-e953b",
+  storageBucket: "learning-management-syst-e953b.appspot.com",
+  messagingSenderId: "95945209015",
+  appId: "1:95945209015:web:646114d7f530d84bdac932"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+</script>
+
+
+    <script>
+        // ========================================
+        // CONSTANTS & CONFIGURATION
+        // ========================================
+        const CONFIG = {
+            USERS_KEY: 'lms_users_v2',
+            COURSES_KEY: 'lms_courses_v2',
+            QUIZ_KEY: 'lms_quizzes_v2',
+            SCORES_KEY: 'lms_scores_v2',
+            TIMETABLE_KEY: 'lms_timetable_v2',
+            DISCUSS_KEY: 'lms_discuss_v2',
+            NOTES_KEY: 'lms_notes_v2',
+            SESSION_KEY: 'lms_current_v2',
+            QUIZ_META_KEY: 'quiz_meta_v2',
+            THEME_KEY: 'lms_theme_v2'
+        };
+
+        const COURSE_COLORS = ['#AFEEEE', '#FFDAB9', '#E6E6FA', '#FFFACD', '#E0FFFF'];
+        const AVATAR_SET = ['😎', '👩‍💻', '🧑‍🎓', '👨‍🏫', '🦉', '🐧', '🦁'];
+
+        // ========================================
+        // UTILITY FUNCTIONS
+        // ========================================
+        function uid() {
+            return Math.random().toString(36).slice(2, 9);
+        }
+
+        function escapeHtml(str) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            };
+            return String(str || '').replace(/[&<>"']/g, c => map[c]);
+        }
+
+        function toast(text) {
+            const toastEl = document.createElement('div');
+            toastEl.textContent = text;
+            toastEl.style.cssText = 'position:fixed; bottom:18px; right:18px; background:#111; color:#fff; padding:8px 14px; border-radius:20px; z-index:9999; opacity:.95';
+            document.body.appendChild(toastEl);
+            setTimeout(() => toastEl.remove(), 1600);
+        }
+
+        function confirmDelete(message, callback) {
+            if (confirm(message)) callback();
+        }
+
+        // ========================================
+        // AUTHENTICATION SYSTEM
+        // ========================================
+        let isSignupMode = false;
+
+        // DOM Elements
+        const authElements = {
+            box: document.getElementById('authBox'),
+            dashboard: document.getElementById('dashboard'),
+            formTitle: document.getElementById('formTitle'),
+            toggleForm: document.getElementById('toggleForm'),
+            authBtn: document.getElementById('authBtn'),
+            username: document.getElementById('username'),
+            password: document.getElementById('password'),
+            role: document.getElementById('role'),
+            userBrief: document.getElementById('userBrief')
+        };
+
+        // Toggle between Login and Signup
+        authElements.toggleForm.addEventListener('click', () => {
+            isSignupMode = !isSignupMode;
+            authElements.formTitle.textContent = isSignupMode ? 'Sign Up' : 'Login';
+            authElements.authBtn.textContent = isSignupMode ? 'Create Account' : 'Login';
+            authElements.toggleForm.textContent = isSignupMode ? 
+                'Already have an account? Login' : 'Create an account';
+        });
+
+        // Handle Authentication
+        authElements.authBtn.addEventListener('click', () => {
+            const username = authElements.username.value.trim();
+            const password = authElements.password.value.trim();
+            const role = authElements.role.value;
+
+            if (!username || !password) {
+                return alert('Please fill all fields');
+            }
+
+            const users = JSON.parse(localStorage.getItem(CONFIG.USERS_KEY) || '[]');
+
+            if (isSignupMode) {
+                // Signup Logic
+                if (users.some(u => u.username === username)) {
+                    return alert('Username already exists!');
+                }
+
+                users.push({
+                    id: uid(),
+                    username: username,
+                    password: password,
+                    role: role,
+                    avatar: AVATAR_SET[Math.floor(Math.random() * AVATAR_SET.length)]
+                });
+
+                localStorage.setItem(CONFIG.USERS_KEY, JSON.stringify(users));
+                alert('Account created successfully. Please login.');
+
+                // Reset to login mode
+                isSignupMode = false;
+                authElements.formTitle.textContent = 'Login';
+                authElements.authBtn.textContent = 'Login';
+                authElements.toggleForm.textContent = 'Create an account';
+                authElements.username.value = '';
+                authElements.password.value = '';
+            } else {
+                // Login Logic
+                const user = users.find(u => 
+                    u.username === username && 
+                    u.password === password && 
+                    u.role === role
+                );
+
+                if (!user) {
+                    return alert('Invalid credentials');
+                }
+
+                user.lastLogin = new Date().toLocaleString();
+                localStorage.setItem(CONFIG.SESSION_KEY, JSON.stringify(user));
+                showDashboard(user);
+            }
+        });
+
+        // Show Dashboard
+        function showDashboard(user) {
+            authElements.box.style.display = 'none';
+            authElements.dashboard.style.display = 'block';
+            
+            authElements.userBrief.innerHTML = `
+                <div class="avatar">${user.avatar || '🧑'}</div>
+                <div style="font-weight:700">${escapeHtml(user.username)}</div>
+                <div class="muted">${escapeHtml(user.role)}</div>
+                <div style="color:gray">
+                    <small>Last login: ${user.lastLogin || '-'}</small>
+                </div>
+            `;
+            
+            openModule('courses');
+        }
+
+        // Logout Function
+        function logout() {
+            localStorage.removeItem(CONFIG.SESSION_KEY);
+            authElements.dashboard.style.display = 'none';
+            authElements.box.style.display = 'block';
+            authElements.username.value = '';
+            authElements.password.value = '';
+        }
+
+        // Check for existing session on load
+        window.addEventListener('load', () => {
+            const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY) || 'null');
+            if (user) {
+                showDashboard(user);
+            }
+        });
+
+        // ========================================
+        // THEME TOGGLE
+        // ========================================
+        const themeBtn = document.getElementById('themeBtn');
+        const savedTheme = localStorage.getItem(CONFIG.THEME_KEY) || 'light';
+
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark');
+            themeBtn.textContent = '🌙';
+        }
+
+        themeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            themeBtn.textContent = isDark ? '🌙' : '☀️';
+            localStorage.setItem(CONFIG.THEME_KEY, isDark ? 'dark' : 'light');
+        });
+
+        // ========================================
+        // MODULE NAVIGATION
+        // ========================================
+        function openModule(moduleName) {
+            const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY) || 'null');
+            
+            if (!user) {
+                alert('Please login');
+                return;
+            }
+                if (moduleName === 'admin' && user.role !== 'admin') {
+        alert("Only admin can access Admin Panel");
+        return;
+    }
+
+
+            const mainContent = document.getElementById('mainContent');
+
+            switch(moduleName) {
+                case 'profile':
+                renderProfile(mainContent);
+                break;
+                case 'courses':
+                    renderCourses(user, mainContent);
+                    break;
+                case 'timetable':
+                    renderTimetable(user, mainContent);
+                    break;
+                case 'quiz':
+                    renderQuiz(user, mainContent);
+                    break;
+                case 'discussion':
+                    renderDiscussion(user, mainContent);
+                    break;
+                case 'progress':
+                    renderProgress(mainContent);
+                    break;
+                    case 'ai':
+                    renderAISuggestions(mainContent);
+                    break;
+
+                    case 'admin':
+                    renderAdminPanel(mainContent);
+                    break;
+
+                case 'notifications':
+                    renderNotifications(user, mainContent);
+                    break;
+                case 'faq':
+                    renderFAQ(mainContent);
+                    break;
+                default:
+                    mainContent.innerHTML = `
+                        <h2>${escapeHtml(moduleName)}</h2>
+                        <p>Module not found</p>
+                    `;
+            }
+        }
+
+        // ========================================
+        // COURSES MODULE
+        // ========================================
+        function isAllowedFileType(type) {
+            const allowedTypes = [
+                'application/pdf',
+                'application/vnd.ms-powerpoint',
+                'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                'image/png',
+                'image/jpeg'
+            ];
+            return allowedTypes.includes(type);
+        }
+
+        function isAllowedFileSize(file) {
+            const maxSize = 10 * 1024 * 1024; // 10MB
+            return file.size <= maxSize;
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({
+                    name: file.name,
+                    type: file.type,
+                    data: reader.result
+                });
+                reader.onerror = () => reject('File read error');
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function renderCourses(user, mainContent) {
+            mainContent.innerHTML = `<h2>📚 Courses</h2>`;
+            
+            let html = '';
+
+            // Teacher: Show upload form
+            if (user.role === 'teacher') {
+                html += `
+                    <div class="card">
+                        <h3>Add Course Material</h3>
+                        <input id="courseTitle" placeholder="Course title (required)">
+                        <label style="font-size:13px" class="muted">
+                            Select files (pdf, ppt, pptx, images) or add an external link
+                        </label>
+                        <input id="courseFiles" type="file" multiple accept=".pdf,.ppt,.pptx,.png,.jpg,.jpeg">
+                        <input id="courseLink" placeholder="External link (optional)">
+                        <input id="courseDueDate" type="date" placeholder="Due date (optional)">
+                        <div class="flex">
+                            <button onclick="handleCourseAdd()" style="flex:1">Upload</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `<div id="courseList"></div>`;
+            mainContent.innerHTML += html;
+            await loadCourseList(user);
+        }
+
+        async function handleCourseAdd() {
+            const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+            
+            if (!user || user.role !== 'teacher') {
+                return alert('Only teachers can upload');
+            }
+
+            const title = document.getElementById('courseTitle').value.trim();
+            const link = document.getElementById('courseLink').value.trim();
+            const fileInput = document.getElementById('courseFiles');
+            const dueDate = document.getElementById('courseDueDate').value;
+
+            if (!title) {
+                return alert('Please enter course title');
+            }
+
+            const files = Array.from(fileInput.files || []);
+            const uploads = [];
+
+            // Process files
+            for (let file of files) {
+                if (!isAllowedFileType(file.type)) {
+                    alert(`Invalid file type: ${file.name}`);
+                    continue;
+                }
+                if (!isAllowedFileSize(file)) {
+                    alert(`File too large: ${file.name}`);
+                    continue;
+                }
+                try {
+                    const data = await readFileAsDataURL(file);
+                    uploads.push(data);
+                } catch (error) {
+                    console.error(error);
+                }
+            }
+
+            // Save course
+            const courses = JSON.parse(localStorage.getItem(CONFIG.COURSES_KEY) || '[]');
+            courses.push({
+                id: uid(),
+                title: title,
+                link: link,
+                uploads: uploads,
+                author: user.username,
+                date: new Date().toLocaleString(),
+                color: COURSE_COLORS[Math.floor(Math.random() * COURSE_COLORS.length)],
+                dueDate: dueDate
+            });
+
+            localStorage.setItem(CONFIG.COURSES_KEY, JSON.stringify(courses));
+            pushNotification(`${user.username} uploaded "${title}"`, `${title} is available now.`);
+            toast('Course material saved!');
+            openModule('courses');
+        }
+
+        async function loadCourseList(user) {
+            const list = document.getElementById('courseList');
+            const courses = JSON.parse(localStorage.getItem(CONFIG.COURSES_KEY) || '[]');
+
+            if (!courses.length) {
+                list.innerHTML = '<p>No course materials yet.</p>';
+                return;
+            }
+
+            list.innerHTML = '';
+
+            for (let course of courses) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.background = course.color;
+
+                // Header
+                const header = document.createElement('div');
+                header.innerHTML = `
+                    <h3 style="margin-bottom:6px">${escapeHtml(course.title)}</h3>
+                    <div class="muted">By ${escapeHtml(course.author)} — ${escapeHtml(course.date)}</div>
+                `;
+                card.appendChild(header);
+
+                // Due Date Warning
+                if (course.dueDate) {
+                    const now = new Date();
+                    const due = new Date(course.dueDate);
+                    let warnColor = '#28a745'; // Green (safe)
+                    
+                    if (due - now < 3 * 24 * 60 * 60 * 1000 && due > now) {
+                        warnColor = '#ffc107'; // Yellow (warning)
+                    }
+                    if (due < now) {
+                        warnColor = '#dc3545'; // Red (overdue)
+                    }
+                    
+                    card.innerHTML += `<div style="color:${warnColor}; margin-bottom:8px;">Due: ${course.dueDate}</div>`;
+                }
+
+                // External Link
+                if (course.link) {
+                    const linkPara = document.createElement('p');
+                    linkPara.innerHTML = `🔗 <a href="${course.link}" target="_blank">${escapeHtml(course.link)}</a>`;
+                    card.appendChild(linkPara);
+                }
+
+                // Uploaded Files
+                if (course.uploads && course.uploads.length) {
+                    course.uploads.forEach(upload => {
+                        const block = document.createElement('div');
+                        block.style.marginTop = '8px';
+
+                        if (upload.type.includes('pdf')) {
+                            block.innerHTML = `
+                                <strong>${escapeHtml(upload.name)}</strong><br>
+                                <iframe src="${upload.data}" width="100%" height="220"></iframe>
+                                <div style="margin-top:6px">
+                                    <a href="${upload.data}" download="${escapeHtml(upload.name)}">⬇️ Download</a>
+                                </div>
+                            `;
+                        } else if (upload.type.startsWith('image')) {
+                            block.innerHTML = `
+                                <strong>${escapeHtml(upload.name)}</strong><br>
+                                <img src="${upload.data}" style="width:100%; border-radius:8px"/>
+                                <div style="margin-top:6px">
+                                    <a href="${upload.data}" download="${escapeHtml(upload.name)}">⬇️ Download</a>
+                                </div>
+                            `;
+                        } else {
+                            block.innerHTML = `
+                                <strong>${escapeHtml(upload.name)}</strong>
+                                <div style="margin-top:6px">
+                                    <a href="${upload.data}" download="${escapeHtml(upload.name)}">⬇️ Download</a>
+                                </div>
+                            `;
+                        }
+
+                        card.appendChild(block);
+                    });
+                }
+
+                // Delete button (teacher only)
+                if (user.role === 'teacher') {
+                    const deleteDiv = document.createElement('div');
+                    deleteDiv.style.marginTop = '10px';
+                    deleteDiv.innerHTML = `<button onclick="deleteCourse('${course.id}')" class="small">Delete</button>`;
+                    card.appendChild(deleteDiv);
+                }
+
+                list.appendChild(card);
+            }
+        }
+
+        function deleteCourse(courseId) {
+            confirmDelete("Delete this course item?", () => {
+                const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+                
+                if (!user || user.role !== 'teacher') {
+                    return alert('Only teachers can delete');
+                }
+
+                let courses = JSON.parse(localStorage.getItem(CONFIG.COURSES_KEY) || '[]');
+                courses = courses.filter(c => c.id !== courseId);
+                localStorage.setItem(CONFIG.COURSES_KEY, JSON.stringify(courses));
+                openModule('courses');
+            });
+        }
+
+        // ========================================
+        // TIMETABLE MODULE
+        // ========================================
+        function renderTimetable(user, mainContent) {
+            let html = `<h2>🗓️ Timetable</h2>`;
+
+            // Teacher: Show add entry form
+            if (user.role === 'teacher') {
+                html += `
+                    <div class="card">
+                        <h3>Add Timetable Entry</h3>
+                        <input id="tt_day" placeholder="Day (e.g. Monday)">
+                        <input id="tt_sub" placeholder="Subject">
+                        <input id="tt_time" placeholder="Time (e.g. 10:00 - 11:00)">
+                        <button onclick="addTimetable()">Add Entry</button>
+                    </div>
+                `;
+            }
+
+            html += `<div id="tt_list"></div>`;
+            mainContent.innerHTML = html;
+            loadTimetable();
+        }
+
+        function addTimetable() {
+            const day = document.getElementById('tt_day').value.trim();
+            const subject = document.getElementById('tt_sub').value.trim();
+            const time = document.getElementById('tt_time').value.trim();
+
+            if (!day || !subject || !time) {
+                return alert('Please fill all fields');
+            }
+
+            const timetable = JSON.parse(localStorage.getItem(CONFIG.TIMETABLE_KEY) || '[]');
+            timetable.push({
+                id: uid(),
+                day: day,
+                subject: subject,
+                time: time,
+                created: new Date().toLocaleString()
+            });
+
+            localStorage.setItem(CONFIG.TIMETABLE_KEY, JSON.stringify(timetable));
+            pushNotification('Timetable updated', `${subject} on ${day} at ${time}`);
+            toast('Timetable added!');
+            openModule('timetable');
+        }
+
+        function loadTimetable() {
+            const list = document.getElementById('tt_list');
+            const timetable = JSON.parse(localStorage.getItem(CONFIG.TIMETABLE_KEY) || '[]');
+
+            if (!timetable.length) {
+                list.innerHTML = '<p>No timetable entries.</p>';
+                return;
+            }
+
+            list.innerHTML = timetable.map(entry => `
+                <div class="card">
+                    <strong>${escapeHtml(entry.day)}</strong>
+                    <p>${escapeHtml(entry.subject)} — ${escapeHtml(entry.time)}</p>
+                </div>
+            `).join('');
+        }
+
+        // ========================================
+        // QUIZ MODULE
+        // ========================================
+        let quizTimerId = null;
+        let quizTimeLeft = 0;
+
+        function renderQuiz(user, mainContent) {
+            let html = `<h2>📝 Quiz</h2>`;
+
+            if (user.role === 'teacher') {
+                // Quiz Settings
+                if (!localStorage.getItem(CONFIG.QUIZ_META_KEY)) {
+                    html += `
+                        <div class="card">
+                            <h3>Quiz Settings</h3>
+                            <label>Number of Questions</label>
+                            <input id="quizNumQuestions" type="number" min="1" max="50" value="1">
+                            <label>Timer Limit (Seconds)</label>
+                            <input id="quizTimeLimit" type="number" min="10" max="3600" value="60">
+                            <label>Attempts Allowed</label>
+                            <select id="quizAttemptLimit">
+                                <option value="1">1 (Single Attempt)</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                            </select>
+                            <button onclick="startNewQuizSetup()" style="margin:8px 0;">Start New Quiz</button>
+                        </div>
+                    `;
+                }
+
+                // Add Question Form
+                html += `
+                    <div class="card">
+                        <h3>Create MCQ</h3>
+                        <input id="q_text" placeholder="Question">
+                        <input id="q_a" placeholder="Option A">
+                        <input id="q_b" placeholder="Option B">
+                        <input id="q_c" placeholder="Option C">
+                        <input id="q_d" placeholder="Option D">
+                        <select id="q_ans">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                        <button onclick="addQuizQuestion()">Add Question</button>
+                        <button onclick="resetQuizMeta()" class="small" style="background:#dc3545;">Reset Quiz Settings</button>
+                    </div>
+                `;
+            }
+
+            html += `<div id="quiz_list"></div>`;
+            mainContent.innerHTML = html;
+            loadQuiz(user);
+        }
+
+        function startNewQuizSetup() {
+            const count = parseInt(document.getElementById('quizNumQuestions').value, 10);
+            const timeLimit = parseInt(document.getElementById('quizTimeLimit').value, 10);
+            const maxAttempts = parseInt(document.getElementById('quizAttemptLimit').value, 10);
+
+            if (isNaN(count) || count < 1 || isNaN(timeLimit) || timeLimit < 10) {
+                alert('Please enter valid settings!');
+                return;
+            }
+
+            localStorage.setItem(CONFIG.QUIZ_META_KEY, JSON.stringify({
+                count: count,
+                timeLimit: timeLimit,
+                maxAttempts: maxAttempts,
+                created: new Date().toLocaleString()
+            }));
+
+            localStorage.setItem(CONFIG.QUIZ_KEY, JSON.stringify([]));
+            toast('Quiz setup started! Now add the questions.');
+            openModule('quiz');
+        }
+
+        function resetQuizMeta() {
+            if (confirm('Reset current quiz and all questions?')) {
+                localStorage.removeItem(CONFIG.QUIZ_META_KEY);
+                localStorage.setItem(CONFIG.QUIZ_KEY, JSON.stringify([]));
+                toast('Quiz settings reset!');
+                openModule('quiz');
+            }
+        }
+
+        function addQuizQuestion() {
+            const quizMeta = JSON.parse(localStorage.getItem(CONFIG.QUIZ_META_KEY));
+            const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+
+            if (quizMeta && quizzes.length >= quizMeta.count) {
+                alert('Already reached set number of quiz questions!');
+                return;
+            }
+
+            const question = document.getElementById('q_text').value.trim();
+            const optA = document.getElementById('q_a').value.trim();
+            const optB = document.getElementById('q_b').value.trim();
+            const optC = document.getElementById('q_c').value.trim();
+            const optD = document.getElementById('q_d').value.trim();
+            const answer = document.getElementById('q_ans').value;
+
+            if (!question || !optA || !optB || !optC || !optD) {
+                return alert('Please fill all fields');
+            }
+
+            quizzes.push({
+                id: uid(),
+                q: question,
+                a: optA,
+                b: optB,
+                c: optC,
+                d: optD,
+                ans: answer
+            });
+
+            localStorage.setItem(CONFIG.QUIZ_KEY, JSON.stringify(quizzes));
+            pushNotification('New Quiz', 'A new quiz question was added.');
+            toast('Quiz question added!');
+            openModule('quiz');
+        }
+
+        function loadQuiz(user) {
+            const list = document.getElementById('quiz_list');
+            const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+            const meta = JSON.parse(localStorage.getItem(CONFIG.QUIZ_META_KEY) || '{}');
+            const scores = JSON.parse(localStorage.getItem(CONFIG.SCORES_KEY) || '[]');
+
+            if (!quizzes.length) {
+                list.innerHTML = '<p>No quiz questions yet.</p>';
+                return;
+            }
+
+            if (user.role === 'teacher') {
+                // Teacher view: Show all questions with answers
+                list.innerHTML = quizzes.map((q, index) => `
+                    <div class="card">
+                        <strong>Q${index + 1}:</strong> ${escapeHtml(q.q)}
+                        <p>A) ${escapeHtml(q.a)} | B) ${escapeHtml(q.b)} | C) ${escapeHtml(q.c)} | D) ${escapeHtml(q.d)}</p>
+                        <p><small>Answer: <b>${escapeHtml(q.ans)}</b></small></p>
+                        <button onclick="deleteQuiz('${q.id}')" class="small">Delete</button>
+                    </div>
+                `).join('');
+            } else {
+                // Student view: Check attempts and show quiz
+                const attemptIdx = meta.created || '';
+                const attemptScores = scores.filter(s => 
+                    s.user === user.username && s.attemptIdx === attemptIdx
+                );
+                const attempts = (attemptScores.length || 0) / (meta.count || 1);
+
+                if (attempts >= (meta.maxAttempts || 1)) {
+                    list.innerHTML = '<p>You have already attempted this quiz the allowed number of times.</p>';
+                    return;
+                }
+
+                // Start timer
+                startQuizTimer(meta.timeLimit || 60, () => {
+                    toast('Time up! Quiz auto-submitted.');
+                    showQuizSummary(user);
+                    document.getElementById('quiz_list').innerHTML += '<p>Quiz Complete. Please check progress.</p>';
+                });
+
+                // Render quiz questions
+                let form = document.createElement('div');
+                
+                quizzes.forEach((q, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `<p><strong>Q${idx + 1}:</strong> ${escapeHtml(q.q)}</p>`;
+
+                    ['A', 'B', 'C', 'D'].forEach(opt => {
+                        const text = escapeHtml(q[opt.toLowerCase()]);
+                        const btn = document.createElement('button');
+                        btn.className = 'small';
+                        btn.style.marginRight = '8px';
+                        btn.textContent = `${opt}. ${text}`;
+                        btn.onclick = () => handleStudentAnswer(q.id, opt, btn);
+                        card.appendChild(btn);
+                    });
+
+                    form.appendChild(card);
+                });
+
+                list.innerHTML = '';
+                list.appendChild(form);
+            }
+        }
+
+        function startQuizTimer(durationSeconds, onTimeUp) {
+            quizTimeLeft = durationSeconds;
+            clearInterval(quizTimerId);
+
+            const timerBar = document.createElement('div');
+            timerBar.style = 'background:#007bff; color:#fff; padding:6px; border-radius:6px; margin-bottom:10px; text-align:center;';
+            timerBar.id = "quizTimerBar";
+            document.getElementById('quiz_list').prepend(timerBar);
+            timerBar.textContent = `Time left: ${quizTimeLeft}s`;
+
+            quizTimerId = setInterval(() => {
+                quizTimeLeft--;
+                timerBar.textContent = `Time left: ${quizTimeLeft}s`;
+                
+                if (quizTimeLeft <= 0) {
+                    clearInterval(quizTimerId);
+                    onTimeUp();
+                }
+            }, 1000);
+        }
+
+        function showQuizSummary(user) {
+            const scores = JSON.parse(localStorage.getItem(CONFIG.SCORES_KEY) || '[]')
+                .filter(s => s.user === user.username);
+
+            if (!scores.length) return;
+
+            let html = `<h3>Your Quiz Summary</h3><ul>`;
+            scores.slice(-5).forEach((s, i) => {
+                html += `<li>Question ${i + 1}: ${s.correct ? '✅ Correct' : '❌ Incorrect'}</li>`;
+            });
+            html += '</ul>';
+
+            toast('Quiz summary shown!');
+            document.getElementById('quiz_list').innerHTML += html;
+        }
+
+        function deleteQuiz(questionId) {
+            confirmDelete("Delete this quiz question?", () => {
+                const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]')
+                    .filter(q => q.id !== questionId);
+                localStorage.setItem(CONFIG.QUIZ_KEY, JSON.stringify(quizzes));
+                openModule('quiz');
+            });
+        }
+
+        function handleStudentAnswer(questionId, chosenOption, buttonElement) {
+            const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+            const question = quizzes.find(q => q.id === questionId);
+
+            if (!question) return;
+
+            const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+            const meta = JSON.parse(localStorage.getItem(CONFIG.QUIZ_META_KEY) || '{}');
+            const scores = JSON.parse(localStorage.getItem(CONFIG.SCORES_KEY) || '[]');
+            const attemptIdx = meta.created || '';
+
+            // Check if already answered
+            const alreadyAnswered = scores.filter(s => 
+                s.user === user.username && 
+                s.attemptIdx === attemptIdx && 
+                s.qid === questionId
+            ).length;
+
+            if (alreadyAnswered) {
+                toast('Already answered!');
+                return;
+            }
+
+            const isCorrect = question.ans === chosenOption;
+            buttonElement.style.background = isCorrect ? '#28a745' : '#dc3545';
+
+            scores.push({
+                id: uid(),
+                user: user.username,
+                qid: questionId,
+                correct: isCorrect,
+                date: new Date().toLocaleString(),
+                attemptIdx: attemptIdx
+            });
+
+            localStorage.setItem(CONFIG.SCORES_KEY, JSON.stringify(scores));
+            toast(isCorrect ? 'Correct!' : 'Incorrect!');
+        }
+
+        // ========================================
+        // DISCUSSION MODULE
+        // ========================================
+        function renderDiscussion(user, mainContent) {
+            mainContent.innerHTML = `
+                <h2>💬 Discussion</h2>
+                <div class="card">
+                    <input id="disc_msg" placeholder="Write message...">
+                    <button onclick="postDiscussion()">Post</button>
+                </div>
+                <div id="disc_list"></div>
+            `;
+            loadDiscussion();
+        }
+
+        function postDiscussion() {
+            const text = document.getElementById('disc_msg').value.trim();
+            const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+
+            if (!text) return;
+
+            const posts = JSON.parse(localStorage.getItem(CONFIG.DISCUSS_KEY) || '[]');
+            posts.unshift({
+                id: uid(),
+                user: user.username,
+                text: text,
+                date: new Date().toLocaleString(),
+                replies: []
+            });
+
+            localStorage.setItem(CONFIG.DISCUSS_KEY, JSON.stringify(posts));
+            document.getElementById('disc_msg').value = '';
+            loadDiscussion();
+        }
+
+        function loadDiscussion() {
+            const list = document.getElementById('disc_list');
+            const posts = JSON.parse(localStorage.getItem(CONFIG.DISCUSS_KEY) || '[]');
+
+            if (!posts.length) {
+                list.innerHTML = '<p>No posts yet.</p>';
+                return;
+            }
+
+            list.innerHTML = posts.map(post => {
+                const replies = (post.replies || []).map(r => `
+                    <div style="margin-left:12px">
+                        <small><b>${escapeHtml(r.user)}</b>:</small> ${escapeHtml(r.text)}
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="card">
+                        <div style="font-weight:700">${escapeHtml(post.user)}</div>
+                        <small>${escapeHtml(post.date)}</small>
+                        <p>${escapeHtml(post.text)}</p>
+                        ${replies}
+                        <div style="margin-top:8px">
+                            <input id="reply_inp_${post.id}" placeholder="Reply..." 
+                                style="width:70%; display:inline-block; margin-right:6px"/>
+                            <button onclick="addReply('${post.id}')">Reply</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addReply(postId) {
+            const input = document.getElementById(`reply_inp_${postId}`);
+            if (!input) return;
+
+            const text = input.value.trim();
+            if (!text) return;
+
+            const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+            const posts = JSON.parse(localStorage.getItem(CONFIG.DISCUSS_KEY) || '[]');
+            const index = posts.findIndex(p => p.id === postId);
+
+            if (index === -1) return;
+
+            posts[index].replies.push({
+                user: user.username,
+                text: text,
+                date: new Date().toLocaleString()
+            });
+
+            localStorage.setItem(CONFIG.DISCUSS_KEY, JSON.stringify(posts));
+            loadDiscussion();
+        }
+
+        // ========================================
+        // PROGRESS MODULE
+        // ========================================
+        function renderProgress(mainContent) {
+            mainContent.innerHTML = `
+                <h2>📈 Progress</h2>
+                <div id="progressArea" class="card"></div>
+            `;
+            drawProgress();
+        }
+
+        function drawProgress() {
+            const area = document.getElementById('progressArea');
+            const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+            const scores = JSON.parse(localStorage.getItem(CONFIG.SCORES_KEY) || '[]');
+
+            if (!user) {
+                area.innerHTML = '<p>No user logged in.</p>';
+                return;
+            }
+
+            if (user.role === 'student') {
+                // Student progress
+                const myScores = scores.filter(s => s.user === user.username);
+
+                if (!myScores.length) {
+                    area.innerHTML = '<p>No quiz attempts yet.</p>';
+                    return;
+                }
+
+                const total = myScores.length;
+                const correct = myScores.filter(s => s.correct).length;
+                const percentage = Math.round((correct / total) * 100);
+
+                area.innerHTML = `
+                    <p>
+                        <strong>${escapeHtml(user.username)}</strong> — 
+                        ${correct}/${total} correct (${percentage}%)
+                    </p>
+                    <div style="background:#eee; border-radius:8px; height:14px; overflow:hidden">
+                        <div style="width:${percentage}%; height:100%; background:#007bff"></div>
+                    </div>
+                `;
+            } else {
+                // Teacher view: All students progress
+                const byUser = {};
+                
+                scores.forEach(s => {
+                    if (!byUser[s.user]) {
+                        byUser[s.user] = { total: 0, correct: 0 };
+                    }
+                    byUser[s.user].total++;
+                    if (s.correct) byUser[s.user].correct++;
+                });
+
+                if (Object.keys(byUser).length === 0) {
+                    area.innerHTML = '<p>No quiz attempts yet.</p>';
+                    return;
+                }
+
+                let html = `
+                    <table style="width:100%; border-collapse:collapse">
+                        <tr>
+                            <th>Name</th>
+                            <th>Correct</th>
+                            <th>Total</th>
+                            <th>%</th>
+                            <th>Progress</th>
+                        </tr>
+                `;
+
+                for (const username in byUser) {
+                    const item = byUser[username];
+                    const percentage = Math.round((item.correct / item.total) * 100);
+
+                    html += `
+                        <tr>
+                            <td>${escapeHtml(username)}</td>
+                            <td style="text-align:center">${item.correct}</td>
+                            <td style="text-align:center">${item.total}</td>
+                            <td style="text-align:center">${percentage}%</td>
+                            <td>
+                                <div style="background:#eee; border-radius:8px; height:10px; overflow:hidden; width:80px;">
+                                    <div style="width:${percentage}%; height:100%; background:#007bff"></div>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                html += '</table>';
+                area.innerHTML = html;
+            }
+        }
+
+        // ========================================
+        // NOTIFICATIONS MODULE
+        // ========================================
+        function renderNotifications(user, mainContent) {
+            let html = `<h2>🔔 Notifications</h2>`;
+
+            if (user.role === 'teacher') {
+                html += `
+                    <div class="card">
+                        <input id="note_title" placeholder="Title">
+                        <input id="note_msg" placeholder="Message">
+                        <button onclick="postNotification()">Post</button>
+                    </div>
+                `;
+            }
+
+            html += `<div id="notes_list"></div>`;
+            mainContent.innerHTML = html;
+            loadNotifications();
+        }
+
+        function postNotification() {
+            const title = document.getElementById('note_title').value.trim();
+            const message = document.getElementById('note_msg').value.trim();
+
+            if (!title || !message) {
+                return alert('Please fill both fields');
+            }
+
+            const notes = JSON.parse(localStorage.getItem(CONFIG.NOTES_KEY) || '[]');
+            notes.push({
+                id: uid(),
+                title: title,
+                msg: message,
+                date: new Date().toLocaleString()
+            });
+
+            localStorage.setItem(CONFIG.NOTES_KEY, JSON.stringify(notes));
+            document.getElementById('note_title').value = '';
+            document.getElementById('note_msg').value = '';
+            pushNotification(title, message);
+            loadNotifications();
+        }
+
+        function loadNotifications() {
+            const list = document.getElementById('notes_list');
+            const notes = JSON.parse(localStorage.getItem(CONFIG.NOTES_KEY) || '[]');
+
+            if (!notes.length) {
+                list.innerHTML = '<p>No notifications.</p>';
+                return;
+            }
+
+            list.innerHTML = notes.slice().reverse().map(note => `
+                <div class="card">
+                    <strong>${escapeHtml(note.title)}</strong>
+                    <p>${escapeHtml(note.msg)}</p>
+                    <small>${escapeHtml(note.date)}</small>
+                </div>
+            `).join('');
+        }
+
+        function pushNotification(title, message) {
+            const notes = JSON.parse(localStorage.getItem(CONFIG.NOTES_KEY) || '[]');
+            notes.push({
+                id: uid(),
+                title: title,
+                msg: message,
+                date: new Date().toLocaleString()
+            });
+            localStorage.setItem(CONFIG.NOTES_KEY, JSON.stringify(notes));
+        }
+
+        // ========================================
+        // FAQ MODULE
+        // ========================================
+        function renderFAQ(mainContent) {
+            mainContent.innerHTML = `
+                <h2>❓ Help & FAQ</h2>
+                
+                <div class="faq-section card">
+                    <b>How do I upload files?</b><br>
+                    Teachers can click "Upload" in the Courses module to add materials.
+                </div>
+                
+                <div class="faq-section card">
+                    <b>How do I attempt a quiz?</b><br>
+                    Go to the Quiz tab and answer the questions. A timer will run and only allowed attempts are possible.
+                </div>
+                
+                <div class="faq-section card">
+                    <b>How to track my progress?</b><br>
+                    Visit the Progress tab to see your stats and improvement chart.
+                </div>
+                
+                <div class="faq-section card">
+                    <b>What do the colored bars and due dates mean?</b><br>
+                    Course cards are color-coded for easy identification. Deadlines show warnings in green (safe), yellow (approaching), or red (overdue).
+                </div>
+            `;
+        }
+
+        // ========================================
+        // VIRTUAL ASSISTANT
+        // ========================================
+        document.getElementById('vaBtn').onclick = function() {
+            const chat = document.getElementById('vaChat');
+            chat.style.display = chat.style.display === 'none' ? 'block' : 'none';
+
+            // Personalized greeting
+            let user = null;
+            try {
+                user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY) || "null");
+            } catch(e) {}
+
+            let greet = "🤖 Hello! How can I assist you on CSJMU LMS?";
+            let speakMsg = "Hello! How can I assist you on CSJMU LMS?";
+
+            if (user && user.username) {
+                greet = `🤖 Hello <b>${user.username}</b>! How can I assist you on CSJMU LMS?`;
+                speakMsg = `Hello ${user.username}, How can I assist you on CSJMU LMS?`;
+            }
+
+            document.getElementById('vaMessages').innerHTML = `<div class="vaBot">${greet}</div>`;
+
+            // Speak greeting
+            if (chat.style.display === 'block') {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(speakMsg);
+                    utterance.rate = 1;
+                    utterance.pitch = 1;
+                    utterance.volume = 1;
+                    window.speechSynthesis.speak(utterance);
+                }
+            }
+        };
+
+        document.getElementById('vaSend').onclick = sendVA;
+        document.getElementById('vaInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') sendVA();
+        });
+
+        function sendVA() {
+            const input = document.getElementById('vaInput');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            const messages = document.getElementById('vaMessages');
+            messages.innerHTML += `<div class="vaUser">🧑 ${text}</div>`;
+            input.value = '';
+
+            const command = text.toLowerCase();
+            let reply = '';
+            let didAction = false;
+
+            // Command recognition
+            if (command.includes('open courses') || command === 'courses') {
+                reply = 'Opening Courses module...';
+                if (typeof openModule === "function") openModule('courses');
+                didAction = true;
+            } else if (command.includes('open quiz') || command === 'quiz') {
+                reply = 'Opening Quiz module...';
+                if (typeof openModule === "function") openModule('quiz');
+                didAction = true;
+            } else if (command.includes('open time table') || command === 'time table' || command.includes('schedule')) {
+                reply = 'Opening Timetable module...';
+                if (typeof openModule === "function") openModule('timetable');
+                didAction = true;
+            } else if (command.includes('open discussion') || command === 'discussion' || command.includes('chat')) {
+                reply = 'Opening Discussion module...';
+                if (typeof openModule === "function") openModule('discussion');
+                didAction = true;
+            } else if (command.includes('open progress') || command === 'progress' || command.includes('score')) {
+                reply = 'Opening Progress module...';
+                if (typeof openModule === "function") openModule('progress');
+                didAction = true;
+            } else if (command.includes('open notifications') || command === 'notifications' || command.includes('notification')) {
+                reply = 'Opening Notifications...';
+                if (typeof openModule === "function") openModule('notifications');
+                didAction = true;
+            } else if (command.includes('open faq') || command.includes('help') || command === 'faq') {
+                reply = 'Opening Help/FAQ...';
+                if (typeof openModule === "function") openModule('faq');
+                didAction = true;
+            }
+
+            // Contextual replies
+            if (!didAction) {
+                if (/course|material/i.test(command)) {
+                    reply = 'You can view and download courses in the 📚 Courses tab.';
+                } else if (/quiz|test/i.test(command)) {
+                    reply = 'Go to the 📝 Quiz tab to attempt the quiz.';
+                } else if (/progress|score/i.test(command)) {
+                    reply = 'Visit the 📈 Progress tab for your scores and improvement chart.';
+                } else if (/discussion|chat/i.test(command)) {
+                    reply = 'Join the 💬 Discussion tab for public posts and replies.';
+                } else if (/timetable|schedule/i.test(command)) {
+                    reply = 'Check the 🗓️ Timetable tab for your class schedule.';
+                } else if (/faqs?|help/i.test(command)) {
+                    reply = 'See the ❓ Help/FAQ tab or ask here.';
+                } else {
+                    reply = "I'm your LMS assistant! Type or say 'open courses', 'open quiz', etc. and I will open that module for you.";
+                }
+            }
+
+            messages.innerHTML += `<div class="vaBot">🤖 ${reply}</div>`;
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        // ========================================
+        // VOICE RECOGNITION
+        // ========================================
+        window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const vaMic = document.getElementById('vaMic');
+
+        if (window.SpeechRecognition) {
+            const recognition = new window.SpeechRecognition();
+            recognition.lang = 'en-IN';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            vaMic.onclick = function() {
+                vaMic.disabled = true;
+                vaMic.textContent = '🎙️';
+                recognition.start();
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('vaInput').value = transcript;
+                vaMic.textContent = '🎤';
+                vaMic.disabled = false;
+                sendVA();
+            };
+
+            recognition.onerror = function(event) {
+                alert('Voice input not detected: ' + event.error);
+                vaMic.textContent = '🎤';
+                vaMic.disabled = false;
+            };
+
+            recognition.onend = function() {
+                vaMic.textContent = '🎤';
+                vaMic.disabled = false;
+            };
+        } else {
+            vaMic.style.display = 'none';
+        }
+        /* =====================================================
+   FINAL PROFILE SYSTEM (NO RED, NO BREAK)
+   ===================================================== */
+(function () {
+
+    function getUser() {
+        const session = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+        if (!session) return null;
+        const users = JSON.parse(localStorage.getItem(CONFIG.USERS_KEY) || '[]');
+        return users.find(u => u.id === session.id) || session;
+    }
+
+    function facultyAvatar(name) {
+        return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0D8ABC&color=fff&size=256`;
+    }
+
+    /* ---------------- PROFILE PAGE ---------------- */
+    window.renderProfile = function (mainContent) {
+        const user = getUser();
+        if (!user) return;
+
+        if (!user.displayName) user.displayName = user.username;
+
+        const photo = user.profileImage
+            ? user.profileImage
+            : (user.role === 'teacher'
+                ? facultyAvatar(user.displayName)
+                : 'https://via.placeholder.com/150');
+
+        mainContent.innerHTML = `
+            <h2>👤 My Profile</h2>
+
+            <div class="card" style="text-align:center">
+                <img id="profilePreview"
+                     src="${photo}"
+                     style="width:150px;height:150px;
+                            border-radius:50%;
+                            object-fit:cover;
+                            border:2px solid #007bff;
+                            margin-bottom:12px">
+
+                <input type="file" id="profileImageInput"
+                       accept="image/*"
+                       style="display:block;margin:10px auto">
+
+                <button onclick="saveProfileImage()">Save / Change Photo</button>
+
+                <hr style="margin:18px 0">
+
+                <label><b>Edit Display Name</b></label>
+                <input id="editDisplayName"
+                       value="${user.displayName}"
+                       style="text-align:center">
+
+                <button onclick="saveDisplayName()">Save Name</button>
+
+                <p class="muted" style="margin-top:10px">
+                    Login ID: <b>${user.username}</b><br>
+                    Role: <b>${user.role}</b>
+                </p>
+            </div>
+        `;
+    };
+
+    /* ---------------- SAVE PHOTO ---------------- */
+    window.saveProfileImage = function () {
+        const input = document.getElementById('profileImageInput');
+        if (!input || !input.files.length) {
+            alert('Select image first');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function () {
+            const img = reader.result;
+
+            let users = JSON.parse(localStorage.getItem(CONFIG.USERS_KEY) || '[]');
+            let session = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+
+            const idx = users.findIndex(u => u.id === session.id);
+            if (idx === -1) return;
+
+            users[idx].profileImage = img;
+            session.profileImage = img;
+
+            localStorage.setItem(CONFIG.USERS_KEY, JSON.stringify(users));
+            localStorage.setItem(CONFIG.SESSION_KEY, JSON.stringify(session));
+
+            document.getElementById('profilePreview').src = img;
+            refreshSidebar();
+            alert('Photo updated');
+        };
+        reader.readAsDataURL(input.files[0]);
+    };
+
+    /* ---------------- SAVE NAME ---------------- */
+    window.saveDisplayName = function () {
+        const input = document.getElementById('editDisplayName');
+        if (!input || !input.value.trim()) {
+            alert('Name cannot be empty');
+            return;
+        }
+
+        const newName = input.value.trim();
+
+        let users = JSON.parse(localStorage.getItem(CONFIG.USERS_KEY) || '[]');
+        let session = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+
+        const idx = users.findIndex(u => u.id === session.id);
+        if (idx === -1) return;
+
+        users[idx].displayName = newName;
+        session.displayName = newName;
+
+        localStorage.setItem(CONFIG.USERS_KEY, JSON.stringify(users));
+        localStorage.setItem(CONFIG.SESSION_KEY, JSON.stringify(session));
+
+        refreshSidebar();
+        renderProfile(document.getElementById('mainContent'));
+        alert('Name updated');
+    };
+
+    /* ---------------- SIDEBAR UPDATE ---------------- */
+    function refreshSidebar() {
+        const user = getUser();
+        const brief = document.getElementById('userBrief');
+        if (!user || !brief) return;
+
+        const name = user.displayName || user.username;
+        const photo = user.profileImage
+            ? user.profileImage
+            : (user.role === 'teacher' ? facultyAvatar(name) : null);
+
+        brief.innerHTML = `
+            ${photo
+                ? `<img src="${photo}"
+                        style="width:60px;height:60px;
+                               border-radius:50%;
+                               object-fit:cover;
+                               border:2px solid #007bff;
+                               margin-bottom:6px">`
+                : `<div class="avatar">${user.avatar || '🧑'}</div>`}
+            <div style="font-weight:700">${name}</div>
+            <div class="muted">${user.role}</div>
+            <small style="color:gray">
+                Last login: ${user.lastLogin || '-'}
+            </small>
+        `;
+    }
+
+    /* ---------------- AUTO HOOK ---------------- */
+    const oldShowDashboard = window.showDashboard;
+    window.showDashboard = function (user) {
+        if (oldShowDashboard) oldShowDashboard(user);
+        setTimeout(refreshSidebar, 0);
+    };
+
+    window.addEventListener('load', refreshSidebar);
+
+})();
+
+/* ============================================================
+   AI COURSE RECOMMENDATION SYSTEM (SAFE ADD-ON)
+   ============================================================ */
+
+function renderAISuggestions(mainContent) {
+    const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+    const scores = JSON.parse(localStorage.getItem(CONFIG.SCORES_KEY) || '[]');
+    const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+
+    if (!user || user.role !== 'student') {
+        mainContent.innerHTML = `<h2>🤖 AI Suggestions</h2>
+        <p>Only students can view AI recommendations.</p>`;
+        return;
+    }
+
+    const myScores = scores.filter(s => s.user === user.username);
+
+    if (!myScores.length) {
+        mainContent.innerHTML = `<h2>🤖 AI Suggestions</h2>
+        <p>No quiz data found. Attempt quizzes first.</p>`;
+        return;
+    }
+
+    let weakQuestions = myScores.filter(s => !s.correct);
+    let weakTopics = [];
+
+    weakQuestions.forEach(ws => {
+        const q = quizzes.find(qz => qz.id === ws.qid);
+        if (q) weakTopics.push(q.q);
+    });
+
+    if (!weakTopics.length) {
+        mainContent.innerHTML = `<h2>🤖 AI Suggestions</h2>
+        <p>Excellent! No weak areas detected.</p>`;
+        return;
+    }
+
+    let html = `<h2>🤖 AI Course Recommendations</h2>
+    <div class="card">
+    <p><b>Detected Weak Areas:</b></p>
+    <ul>`;
+
+    weakTopics.slice(0,5).forEach(t => {
+        html += `<li>${escapeHtml(t)}</li>`;
+    });
+
+    html += `</ul>
+    <p><b>Recommended YouTube Searches:</b></p>
+    <ul>`;
+
+    weakTopics.slice(0,5).forEach(t => {
+        const link = `https://www.youtube.com/results?search_query=${encodeURIComponent(t + " tutorial")}`;
+        html += `<li><a href="${link}" target="_blank">${escapeHtml(t)} Course</a></li>`;
+    });
+
+    html += `</ul></div>`;
+    mainContent.innerHTML = html;
+}
+
+/* ============================================================
+   ADMIN PANEL (SAFE ADD-ON)
+   ============================================================ */
+
+function renderAdminPanel(mainContent) {
+    const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+    if (!user || user.role !== 'teacher') {
+        mainContent.innerHTML = `<h2>🛡️ Admin Panel</h2>
+        <p>Access denied.</p>`;
+        return;
+    }
+
+    const users = JSON.parse(localStorage.getItem(CONFIG.USERS_KEY) || '[]');
+    const scores = JSON.parse(localStorage.getItem(CONFIG.SCORES_KEY) || '[]');
+
+    let html = `<h2>🛡️ Admin Panel</h2>
+
+    <div class="card">
+        <h3>All Users</h3>
+        <ul>`;
+
+    users.forEach(u=>{
+        html+=`<li>${u.username} (${u.role})</li>`;
+    });
+
+    html+=`</ul></div>
+
+    <div class="card">
+        <h3>Quiz Attempts</h3>
+        <p>Total Attempts: ${scores.length}</p>
+    </div>
+
+    <div class="card">
+        <button onclick="resetAllScores()" style="background:#dc3545">Reset All Quiz Scores</button>
+        <button onclick="resetAllCourses()" style="background:#dc3545">Reset All Courses</button>
+    </div>`;
+
+    mainContent.innerHTML = html;
+}
+
+function resetAllScores(){
+    if(confirm("Delete all quiz scores?")){
+        localStorage.removeItem(CONFIG.SCORES_KEY);
+        alert("All quiz scores cleared");
+    }
+}
+
+function resetAllCourses(){
+    if(confirm("Delete all courses?")){
+        localStorage.removeItem(CONFIG.COURSES_KEY);
+        alert("All courses cleared");
+    }
+}
+function syncToServer(){
+  const data = {
+    users: JSON.parse(localStorage.getItem(CONFIG.USERS_KEY) || '[]'),
+    courses: JSON.parse(localStorage.getItem(CONFIG.COURSES_KEY) || '[]'),
+    quizzes: JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]'),
+    scores: JSON.parse(localStorage.getItem(CONFIG.SCORES_KEY) || '[]'),
+    timetable: JSON.parse(localStorage.getItem(CONFIG.TIMETABLE_KEY) || '[]'),
+    discussion: JSON.parse(localStorage.getItem(CONFIG.DISCUSS_KEY) || '[]'),
+    notifications: JSON.parse(localStorage.getItem(CONFIG.NOTES_KEY) || '[]')
+  };
+
+  db.ref("lmsData").set(data);
+}
+
+setInterval(syncToServer, 3000);
+
+
+function renderAdminPanel(mainContent) {
+    const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+
+    if (!user || user.role !== 'admin') {
+        mainContent.innerHTML = `
+            <h2>🛡️ Admin Panel</h2>
+            <p>Access denied.</p>
+        `;
+        return;
+    }
+
+    const users = JSON.parse(localStorage.getItem(CONFIG.USERS_KEY) || '[]');
+    const scores = JSON.parse(localStorage.getItem(CONFIG.SCORES_KEY) || '[]');
+
+    let html = `
+        <h2>🛡️ Admin Panel</h2>
+
+        <div class="card">
+            <h3>All Users</h3>
+            <ul>
+                ${users.map(u => `<li>${u.username} (${u.role})</li>`).join('')}
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Quiz Attempts</h3>
+            <p>Total Attempts: ${scores.length}</p>
+        </div>
+
+        <div class="card">
+            <button onclick="resetAllScores()" style="background:#dc3545">
+                Reset All Quiz Scores
+            </button>
+            <button onclick="resetAllCourses()" style="background:#dc3545">
+                Reset All Courses
+            </button>
+        </div>
+    `;
+    mainContent.innerHTML = html;
+}
+
+/* =====================================================
+   TRUE / FALSE EXTENSION (SAFE ADDON)
+   ===================================================== */
+
+(function(){
+
+const oldAddQuizQuestion = window.addQuizQuestion;
+
+window.addQuizQuestion = function(){
+    oldAddQuizQuestion();
+};
+
+/* ---------- Add TF Button in Teacher Quiz ---------- */
+
+const oldRenderQuiz = window.renderQuiz;
+
+window.renderQuiz = function(user, mainContent){
+    oldRenderQuiz(user, mainContent);
+
+    if(user.role !== "teacher") return;
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+        <h3>Create True / False</h3>
+        <input id="tf_text" placeholder="Enter statement">
+        <select id="tf_ans">
+            <option value="True">True</option>
+            <option value="False">False</option>
+        </select>
+        <button onclick="addTFQuestion()">Add True/False</button>
+    `;
+
+    mainContent.insertBefore(card, document.getElementById("quiz_list"));
+};
+
+window.addTFQuestion = function(){
+    const meta = JSON.parse(localStorage.getItem(CONFIG.QUIZ_META_KEY));
+    const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+
+    if(meta && quizzes.length >= meta.count){
+        alert("Reached quiz limit!");
+        return;
+    }
+
+    const text = document.getElementById("tf_text").value.trim();
+    const ans = document.getElementById("tf_ans").value;
+
+    if(!text) return alert("Enter statement");
+
+    quizzes.push({
+        id: uid(),
+        type: "tf",
+        q: text,
+        ans: ans
+    });
+
+    localStorage.setItem(CONFIG.QUIZ_KEY, JSON.stringify(quizzes));
+    openModule("quiz");
+};
+
+})();
+
+/* =====================================================
+   THEORY QUESTION EXTENSION (SAFE ADDON)
+   ===================================================== */
+
+(function(){
+
+window.addTheoryQuestion = function(){
+    const meta = JSON.parse(localStorage.getItem(CONFIG.QUIZ_META_KEY));
+    const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+
+    if(meta && quizzes.length >= meta.count){
+        alert("Reached quiz limit!");
+        return;
+    }
+
+    const text = document.getElementById("theory_text").value.trim();
+    const limit = parseInt(document.getElementById("theory_limit").value);
+
+    if(!text) return alert("Enter question");
+
+    quizzes.push({
+        id: uid(),
+        type: "theory",
+        q: text,
+        limit: limit || 100
+    });
+
+    localStorage.setItem(CONFIG.QUIZ_KEY, JSON.stringify(quizzes));
+    openModule("quiz");
+};
+
+const oldRenderQuiz2 = window.renderQuiz;
+
+window.renderQuiz = function(user, mainContent){
+    oldRenderQuiz2(user, mainContent);
+
+    if(user.role !== "teacher") return;
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+        <h3>Create Theory Question</h3>
+        <input id="theory_text" placeholder="Enter theory question">
+        <input id="theory_limit" type="number" placeholder="Word limit (e.g 100)">
+        <button onclick="addTheoryQuestion()">Add Theory</button>
+    `;
+
+    mainContent.insertBefore(card, document.getElementById("quiz_list"));
+};
+
+})();
+
+/* =====================================================
+   STUDENT QUIZ SUPPORT EXTENSION
+   ===================================================== */
+
+(function(){
+
+const oldLoadQuiz = window.loadQuiz;
+
+window.loadQuiz = function(user){
+    const list = document.getElementById("quiz_list");
+    const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+
+    if(user.role === "teacher"){
+        oldLoadQuiz(user);
+        return;
+    }
+
+    list.innerHTML = "";
+
+    quizzes.forEach((q, idx)=>{
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<p><strong>Q${idx+1}:</strong> ${escapeHtml(q.q)}</p>`;
+
+        if(q.type === "tf"){
+            ["True","False"].forEach(opt=>{
+                const btn = document.createElement("button");
+                btn.className = "small";
+                btn.textContent = opt;
+                btn.onclick = ()=>handleStudentAnswer(q.id, opt, btn);
+                card.appendChild(btn);
+            });
+        }
+        else if(q.type === "theory"){
+            const textarea = document.createElement("textarea");
+            textarea.maxLength = q.limit || 100;
+            textarea.placeholder = "Max words: " + (q.limit || 100);
+            card.appendChild(textarea);
+        }
+        else{
+            oldLoadQuiz(user);
+            return;
+        }
+
+        list.appendChild(card);
+    });
+
+};
+
+})();
+
+/* =====================================================
+   ATTENDANCE FIX (ONLY STUDENTS COUNTED)
+   ===================================================== */
+
+(function(){
+
+const ATT_KEY = "lms_attendance_v2";
+
+/* ---------- MARK ONLY STUDENT ATTENDANCE ---------- */
+function markAttendance(){
+    const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+    if(!user) return;
+
+    // ✅ IMPORTANT: only students
+    if(user.role !== "student") return;
+
+    const today = new Date().toISOString().split("T")[0];
+    let data = JSON.parse(localStorage.getItem(ATT_KEY) || "{}");
+
+    if(!data[user.username]){
+        data[user.username] = [];
+    }
+
+    if(!data[user.username].includes(today)){
+        data[user.username].push(today);
+        localStorage.setItem(ATT_KEY, JSON.stringify(data));
+    }
+}
+
+/* ---------- Hook Dashboard ---------- */
+const oldShowDashboard3 = window.showDashboard;
+window.showDashboard = function(user){
+    oldShowDashboard3(user);
+    markAttendance();
+};
+
+/* ---------- Render Attendance Properly ---------- */
+
+const oldRenderProgress2 = window.renderProgress;
+
+window.renderProgress = function(mainContent){
+    oldRenderProgress2(mainContent);
+
+    const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+    const data = JSON.parse(localStorage.getItem(ATT_KEY) || "{}");
+
+    let html = `<div class="card"><h3>📅 Attendance</h3>`;
+
+    if(user.role === "student"){
+        const days = data[user.username] || [];
+        html += `
+            <p>Total Present Days: <b>${days.length}</b></p>
+            <small>${days.join(", ") || "No attendance yet"}</small>
+        `;
+    }
+    else if(user.role === "teacher"){
+        html += `<table style="width:100%;border-collapse:collapse">
+        <tr><th>Student Name</th><th>Total Days</th></tr>`;
+
+        Object.keys(data).forEach(name=>{
+            html += `<tr>
+                <td>${name}</td>
+                <td style="text-align:center">${data[name].length}</td>
+            </tr>`;
+        });
+
+        html += `</table>`;
+    }
+
+    html += `</div>`;
+
+    document.getElementById("progressArea").innerHTML += html;
+};
+
+})();
+
+
+
+/* =====================================================
+   FINAL LMS PATCH (ALL WORKING 100%)
+   ===================================================== */
+
+(function(){
+
+/* ===============================
+   ADD QUIZ (WITH TEACHER NAME)
+   =============================== */
+window.addQuizQuestion = function(){
+    const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+    const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+
+    const q = document.getElementById('q_text').value.trim();
+    const a = document.getElementById('q_a').value.trim();
+    const b = document.getElementById('q_b').value.trim();
+    const c = document.getElementById('q_c').value.trim();
+    const d = document.getElementById('q_d').value.trim();
+    const ans = document.getElementById('q_ans').value;
+
+    if(!q || !a || !b || !c || !d) return alert("Fill all");
+
+    quizzes.push({
+        id: uid(),
+        type:"mcq",
+        q,a,b,c,d,ans,
+        author:user.username
+    });
+
+    localStorage.setItem(CONFIG.QUIZ_KEY, JSON.stringify(quizzes));
+    openModule("quiz");
+};
+
+
+/* ===============================
+   TRUE FALSE
+   =============================== */
+window.addTFQuestion = function(){
+    const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+    const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+
+    const q = document.getElementById("tf_text").value.trim();
+    const ans = document.getElementById("tf_ans").value;
+
+    if(!q) return alert("Enter");
+
+    quizzes.push({
+        id: uid(),
+        type:"tf",
+        q,
+        ans,
+        author:user.username
+    });
+
+    localStorage.setItem(CONFIG.QUIZ_KEY, JSON.stringify(quizzes));
+    openModule("quiz");
+};
+
+
+/* ===============================
+   THEORY ADD
+   =============================== */
+window.addTheoryQuestion = function(){
+    const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+    const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+
+    const q = document.getElementById("theory_text").value.trim();
+    const limit = document.getElementById("theory_limit").value;
+
+    if(!q) return alert("Enter");
+
+    quizzes.push({
+        id: uid(),
+        type:"theory",
+        q,
+        limit: limit || 100,
+        author:user.username
+    });
+
+    localStorage.setItem(CONFIG.QUIZ_KEY, JSON.stringify(quizzes));
+    openModule("quiz");
+};
+
+
+/* ===============================
+   STUDENT VIEW
+   =============================== */
+window.loadQuiz = function(user){
+    const list = document.getElementById("quiz_list");
+    const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+
+    if(user.role === "teacher"){
+        list.innerHTML = quizzes.map((q,i)=>`
+        <div class="card">
+            <b>Q${i+1}:</b> ${q.q}
+            <p style="color:gray">By ${q.author || "Teacher"}</p>
+        </div>`).join('');
+        return;
+    }
+
+    list.innerHTML = "";
+
+    quizzes.forEach((q,i)=>{
+        const card = document.createElement("div");
+        card.className="card";
+
+        card.innerHTML = `
+        <p><b>Q${i+1}:</b> ${q.q}</p>
+        <small style="color:gray">By ${q.author || "Teacher"}</small>
+        `;
+
+        if(q.type==="tf"){
+            ["True","False"].forEach(opt=>{
+                const b=document.createElement("button");
+                b.textContent=opt;
+                b.onclick=()=>handleStudentAnswer(q.id,opt,b);
+                card.appendChild(b);
+            });
+        }
+
+        else if(q.type==="theory"){
+            const ta=document.createElement("textarea");
+            ta.id="ans_"+q.id;
+            card.appendChild(ta);
+
+            const btn=document.createElement("button");
+            btn.textContent="Submit";
+            btn.onclick=()=>saveTheory(q.id,ta.value);
+            card.appendChild(btn);
+        }
+
+        else{
+            ["A","B","C","D"].forEach(opt=>{
+                const b=document.createElement("button");
+                b.textContent=opt+". "+q[opt.toLowerCase()];
+                b.onclick=()=>handleStudentAnswer(q.id,opt,b);
+                card.appendChild(b);
+            });
+        }
+
+        list.appendChild(card);
+    });
+};
+
+
+/* ===============================
+   SAVE THEORY ANSWER
+   =============================== */
+window.saveTheory = function(qid, ans){
+    const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+    let data = JSON.parse(localStorage.getItem("theory_answers") || "[]");
+
+    let ex = data.find(d=>d.qid===qid && d.student===user.username);
+
+    if(ex){
+        ex.answer = ans;
+    }else{
+        data.push({
+            id: uid(),
+            qid,
+            student:user.username,
+            answer:ans,
+            marks:""
+        });
+    }
+
+    localStorage.setItem("theory_answers", JSON.stringify(data));
+    alert("Answer submitted!");
+};
+
+
+/* ===============================
+   TEACHER CHECK PANEL
+   =============================== */
+window.renderTheoryCheck = function(mainContent){
+    const answers = JSON.parse(localStorage.getItem("theory_answers") || "[]");
+    const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+
+    if(!answers.length){
+        mainContent.innerHTML="<h2>No Answers</h2>";
+        return;
+    }
+
+    let html="<h2>📝 Check Answers</h2>";
+
+    answers.forEach(a=>{
+        const q = quizzes.find(x=>x.id===a.qid);
+
+        html+=`
+        <div class="card">
+            <b>${a.student}</b><br>
+            <b>Q:</b> ${q ? q.q : "Deleted"}<br><br>
+
+            <div style="background:#eee;padding:10px;border-radius:8px">
+                ${a.answer}
+            </div>
+
+            <input type="number" id="m_${a.id}" value="${a.marks}">
+            <button onclick="saveMarks('${a.id}')">Save</button>
+
+            <p>Marks: ${a.marks || "Not given"}</p>
+        </div>`;
+    });
+
+    mainContent.innerHTML=html;
+};
+
+
+/* ===============================
+   SAVE MARKS
+   =============================== */
+window.saveMarks = function(id){
+    let data = JSON.parse(localStorage.getItem("theory_answers") || "[]");
+
+    const i = data.findIndex(x=>x.id===id);
+    if(i===-1) return;
+
+    data[i].marks = document.getElementById("m_"+id).value;
+
+    localStorage.setItem("theory_answers", JSON.stringify(data));
+
+    renderTheoryCheck(document.getElementById("mainContent"));
+};
+
+
+/* ===============================
+   ADD BUTTON
+   =============================== */
+const sb=document.getElementById("sidebar");
+
+if(sb && !document.getElementById("theoryBtn")){
+    const b=document.createElement("button");
+    b.innerText="📝 Check Answers";
+    b.onclick=()=>openModule("theory_check");
+    sb.appendChild(b);
+}
+
+
+/* ===============================
+   ROUTING
+   =============================== */
+const oldOpen = window.openModule;
+
+window.openModule = function(m){
+    if(m==="theory_check"){
+        renderTheoryCheck(document.getElementById("mainContent"));
+        return;
+    }
+    oldOpen(m);
+};
+
+})();
+
+/* =====================================================
+   SHOW THEORY MARKS TO STUDENT (FINAL ADDON)
+   ===================================================== */
+
+(function(){
+
+const oldLoadQuizFinal2 = window.loadQuiz;
+
+window.loadQuiz = function(user){
+    const list = document.getElementById("quiz_list");
+    const quizzes = JSON.parse(localStorage.getItem(CONFIG.QUIZ_KEY) || '[]');
+    const answers = JSON.parse(localStorage.getItem("theory_answers") || '[]');
+
+    // TEACHER SAME
+    if(user.role === "teacher"){
+        oldLoadQuizFinal2(user);
+        return;
+    }
+
+    list.innerHTML = "";
+
+    quizzes.forEach((q,i)=>{
+        const card = document.createElement("div");
+        card.className="card";
+
+        card.innerHTML = `
+        <p><b>Q${i+1}:</b> ${q.q}</p>
+        <small style="color:gray">By ${q.author || "Teacher"}</small>
+        `;
+
+        // ===== TRUE FALSE =====
+        if(q.type==="tf"){
+            ["True","False"].forEach(opt=>{
+                const b=document.createElement("button");
+                b.textContent=opt;
+                b.onclick=()=>handleStudentAnswer(q.id,opt,b);
+                card.appendChild(b);
+            });
+        }
+
+        // ===== THEORY =====
+        else if(q.type==="theory"){
+            const myAns = answers.find(a => a.qid === q.id && a.student === user.username);
+
+            // If already submitted
+            if(myAns){
+                const ansBox = document.createElement("div");
+                ansBox.innerHTML = `
+                    <p><b>Your Answer:</b></p>
+                    <div style="background:#eee;padding:8px;border-radius:6px">${myAns.answer}</div>
+                `;
+                card.appendChild(ansBox);
+
+                // SHOW MARKS IF GIVEN
+                if(myAns.marks !== "" && myAns.marks !== null){
+                    const marks = document.createElement("p");
+                    marks.innerHTML = `🎯 <b>Your Marks:</b> ${myAns.marks}`;
+                    marks.style.color = "#28a745";
+                    marks.style.marginTop = "8px";
+                    card.appendChild(marks);
+                } else {
+                    const pending = document.createElement("p");
+                    pending.innerHTML = `⏳ Checking pending`;
+                    pending.style.color = "#ffc107";
+                    card.appendChild(pending);
+                }
+            }
+            else{
+                // allow submit
+                const ta=document.createElement("textarea");
+                ta.id="ans_"+q.id;
+                card.appendChild(ta);
+
+                const btn=document.createElement("button");
+                btn.textContent="Submit";
+                btn.onclick=()=>saveTheory(q.id,ta.value);
+                card.appendChild(btn);
+            }
+        }
+
+        // ===== MCQ =====
+        else{
+            ["A","B","C","D"].forEach(opt=>{
+                const b=document.createElement("button");
+                b.textContent=opt+". "+q[opt.toLowerCase()];
+                b.onclick=()=>handleStudentAnswer(q.id,opt,b);
+                card.appendChild(b);
+            });
+        }
+
+        list.appendChild(card);
+    });
+};
+
+})();
+
+/* =====================================================
+   FINAL ROLE BASED BUTTON CONTROL (100% FIXED)
+   ===================================================== */
+
+(function(){
+
+function fixCheckAnswerButton(){
+    const user = JSON.parse(localStorage.getItem(CONFIG.SESSION_KEY));
+    if(!user) return;
+
+    // sidebar ke andar jo bhi buttons hai
+    const sidebar = document.getElementById("sidebar");
+    if(!sidebar) return;
+
+    const buttons = sidebar.querySelectorAll("button");
+
+    buttons.forEach(btn=>{
+        const text = btn.innerText.trim();
+
+        if(text === "Check Answers" || text.includes("Check Answers")){
+            
+            if(user.role === "student"){
+                btn.style.display = "none";   // student → hide
+            } else if(user.role === "teacher"){
+                btn.style.display = "block";  // teacher → show
+            }
+        }
+    });
+}
+
+/* run everywhere */
+window.addEventListener("load", fixCheckAnswerButton);
+setTimeout(fixCheckAnswerButton, 300);
+setTimeout(fixCheckAnswerButton, 800);
+
+/* dashboard ke baad bhi */
+const oldShowDashboardFinal = window.showDashboard;
+
+window.showDashboard = function(user){
+    oldShowDashboardFinal(user);
+    setTimeout(fixCheckAnswerButton, 200);
+};
+
+})();
+
+
+        </script>
+    
+</body>
+</html>

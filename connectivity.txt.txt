@@ -1,0 +1,28 @@
+CONNECTIVITY PLAN (CODE + DATABASE)
+
+This project uses Firebase Realtime Database for connectivity.
+
+STEPS:
+1. Firebase project is created
+2. Firebase configuration is added in JavaScript
+3. Firebase initialized using:
+
+firebase.initializeApp(firebaseConfig);
+
+4. Database reference created:
+
+const db = firebase.database();
+
+5. Data stored in localStorage is sent to Firebase using:
+
+db.ref("lmsData").set(data);
+
+6. Sync runs automatically every 3 seconds:
+
+setInterval(syncToServer, 3000);
+
+FLOW:
+User Action → Data saved in localStorage → Data synced to Firebase
+
+RESULT:
+All project data becomes available online in real-time.
